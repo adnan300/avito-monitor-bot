@@ -78,18 +78,11 @@ class AvitoFetcher:
 
     async def __aenter__(self) -> "AvitoFetcher":
         self._pw = await async_playwright().start()
-        self._browser = await self._pw.chromium.launch(
-            headless=self._headless,
-            args=[
-                "--disable-blink-features=AutomationControlled",
-                "--no-sandbox",
-            ],
-        )
+        # Use standard browser settings; do not conceal automation or bypass access controls.
+        self._browser = await self._pw.chromium.launch(headless=self._headless)
         ctx_kwargs: dict[str, Any] = dict(
-            user_agent=_UA,
             locale="ru-RU",
             viewport={"width": 1366, "height": 800},
-            extra_http_headers={"Accept-Language": "ru-RU,ru;q=0.9,en;q=0.8"},
         )
         if (
             self._storage_state_path
